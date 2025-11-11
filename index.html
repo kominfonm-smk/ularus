@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Ular - Snake Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: white;
+        }
+
+        .game-container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Menu Styles */
+        .menu {
+            display: block;
+        }
+
+        .menu h2 {
+            font-size: 2em;
+            margin-bottom: 30px;
+            color: #ffd93d;
+        }
+
+        .menu-btn {
+            display: block;
+            width: 200px;
+            margin: 15px auto;
+            padding: 15px 30px;
+            background: #4ecdc4;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .menu-btn:hover {
+            background: #45b7aa;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Game Screen */
+        .game-screen {
+            display: none;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .score, .high-score {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 20px;
+            border-radius: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        canvas {
+            border: 3px solid white;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .controls {
+            margin-top: 20px;
+            font-size: 1.1em;
+        }
+
+        .controls p {
+            margin: 5px 0;
+        }
+
+        .pause-btn {
+            background: #ffd93d;
+            color: #333;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1em;
+            border-radius: 20px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s;
+        }
+
+        .pause-btn:hover {
+            background: #f39c12;
+            transform: translateY(-2px);
+        }
+
+        /* Game Over Screen */
+        .game-over {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.9);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            z-index: 10;
+        }
+
+        .game-over h2 {
+            font-size: 2em;
+            margin-bottom: 15px;
+            color: #ff6b6b;
+        }
+
+        .game-over p {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+        }
+
+        .restart-btn {
+            background: #4ecdc4;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1em;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin: 5px;
+        }
+
+        .restart-btn:hover {
+            background: #45b7aa;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .menu-btn-back {
+            background: #ff6b6b;
+        }
+
+        .menu-btn-back:hover {
+            background: #ff5252;
+        }
+
+        /* High Score Screen */
+        .high-score-screen {
+            display: none;
+        }
+
+        .high-score-list {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .high-score-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            margin: 5px 0;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+        }
+
+        /* How to Play Screen */
+        .how-to-play-screen {
+            display: none;
+        }
+
+        .instructions {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .instructions h3 {
+            color: #ffd93d;
+            margin: 15px 0 10px 0;
+        }
+
+        .instructions ul {
+            margin-left: 20px;
+        }
+
+        .instructions li {
+            margin: 8px 0;
+        }
+
+        /* Mobile Controls */
+        .mobile-controls {
+            display: none;
+            margin-top: 20px;
+            grid-template-columns: repeat(3, 80px);
+            grid-template-rows: repeat(3, 80px);
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .control-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid white;
+            border-radius: 10px;
+            color: white;
+            font-size: 1.5em;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .control-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        .control-btn:active {
+            transform: scale(0.95);
+        }
+
+        .up { grid-column: 2; grid-row: 1; }
+        .left { grid-column: 1; grid-row: 2; }
+        .right { grid-column: 3; grid-row: 2; }
+        .down { grid-column: 2; grid-row: 3; }
+
+        @media (max-width: 768px) {
+            .mobile-controls {
+                display: grid;
+            }
+            
+            .controls {
+                display: none;
+            }
+            
+            canvas {
+                max-width: 90vw;
+                max-height: 60vh;
+            }
+        }
+
+        /* Pause Overlay */
+        .pause-overlay {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.8);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            z-index: 10;
+        }
+
+        .pause-overlay h2 {
+            font-size: 2em;
+            margin-bottom: 15px;
+            color: #ffd93d;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <!-- Menu Utama -->
+        <div class="menu" id="mainMenu">
+            <h2>🐍 Game Ular</h2>
+            <button class="menu-btn" onclick="startGame()">Mulai Game</button>
+            <button class="menu-btn" onclick="showHighScores()">Skor Tertinggi</button>
+            <button class="menu-btn" onclick="showHowToPlay()">Cara Bermain</button>
+            <button class="menu-btn menu-btn-back" onclick="exitGame()">Keluar</button>
+        </div>
+
+        <!-- Layar Game -->
+        <div class="game-screen" id="gameScreen">
+            <h1>🐍 Game Ular</h1>
+            
+            <div class="score-board">
+                <div class="score">Skor: <span id="score">0</span></div>
+                <div class="high-score">Skor Tertinggi: <span id="highScore">0</span></div>
+            </div>
+            
+            <canvas id="gameCanvas" width="400" height="400"></canvas>
+            
+            <button class="pause-btn" onclick="togglePause()">Pause (Space)</button>
+            
+            <div class="controls">
+                <p>Gunakan tombol panah untuk menggerakkan ular</p>
+                <p>Makan koin untuk memanjang dan meningkatkan skor</p>
+                <p>Setiap koin dimakan, ular akan semakin cepat!</p>
+                <p>Tekan Space untuk pause</p>
+            </div>
+            
+            <div class="mobile-controls">
+                <button class="control-btn up" data-direction="up">↑</button>
+                <button class="control-btn left" data-direction="left">←</button>
+                <button class="control-btn right" data-direction="right">→</button>
+                <button class="control-btn down" data-direction="down">↓</button>
+            </div>
+        </div>
+
+        <!-- Layar Game Over -->
+        <div class="game-over" id="gameOverScreen">
+            <h2>Game Over!</h2>
+            <p>Skor Anda: <span id="finalScore">0</span></p>
+            <button class="restart-btn" onclick="restartGame()">Main Lagi</button>
+            <button class="restart-btn menu-btn-back" onclick="backToMenu()">Menu Utama</button>
+        </div>
+
+        <!-- Layar Pause -->
+        <div class="pause-overlay" id="pauseOverlay">
+            <h2>Game Dijeda</h2>
+            <button class="restart-btn" onclick="togglePause()">Lanjutkan</button>
+            <button class="restart-btn menu-btn-back" onclick="backToMenu()">Menu Utama</button>
+        </div>
+
+        <!-- Layar Skor Tertinggi -->
+        <div class="high-score-screen" id="highScoreScreen">
+            <h2>🏆 Skor Tertinggi</h2>
+            <div class="high-score-list" id="highScoreList">
+                <!-- High scores akan dimuat di sini -->
+            </div>
+            <button class="restart-btn menu-btn-back" onclick="backToMenu()">Kembali</button>
+        </div>
+
+        <!-- Layar Cara Bermain -->
+        <div class="how-to-play-screen" id="howToPlayScreen">
+            <h2>📖 Cara Bermain</h2>
+            <div class="instructions">
+                <h3>🎯 Tujuan Game</h3>
+                <p>Kendalikan ular untuk makan sebanyak mungkin koin dan dapatkan skor tertinggi!</p>
+                
+                <h3>🎮 Kontrol</h3>
+                <ul>
+                    <li><strong>Desktop:</strong> Gunakan tombol panah pada keyboard</li>
+                    <li><strong>Mobile:</strong> Gunakan tombol kontrol di layar atau swipe gesture</li>
+                    <li><strong>Pause:</strong> Tekan tombol Space atau tombol Pause</li>
+                </ul>
+                
+                <h3>📝 Aturan</h3>
+                <ul>
+                    <li>Setiap koin yang dimakan memberikan 10 poin</li>
+                    <li>Ular akan memanjang setiap kali makan koin</li>
+                    <li>Kecepatan ular akan bertambah seiring bertambahnya skor</li>
+                    <li>Game berakhir jika ular menabrak dinding atau badannya sendiri</li>
+                </ul>
+                
+                <h3>💡 Tips</h3>
+                <ul>
+                    <li>Rencanakan gerakan ular untuk terhindar dari jebakan</li>
+                    <li>Manfaatkan seluruh area permainan</li>
+                    <li>Jangan terburu-buru, fokus pada pola gerakan</li>
+                </ul>
+            </div>
+            <button class="restart-btn menu-btn-back" onclick="backToMenu()">Kembali</button>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreElement = document.getElementById('score');
+        const highScoreElement = document.getElementById('highScore');
+        const gameOverElement = document.getElementById('gameOverScreen');
+        const finalScoreElement = document.getElementById('finalScore');
+        const pauseOverlay = document.getElementById('pauseOverlay');
+
+        // Game variables
+        const gridSize = 20;
+        const tileCount = canvas.width / gridSize;
+        
+        let snake = [];
+        let food = {};
+        let dx = 0;
+        let dy = 0;
+        let score = 0;
+        let highScore = localStorage.getItem('snakeHighScore') || 0;
+        let gameSpeed = 100;
+        let gameRunning = false;
+        let gamePaused = false;
+        let gameLoop = null;
+
+        highScoreElement.textContent = highScore;
+
+        // Initialize snake
+        function initSnake() {
+            snake = [
+                {x: 10, y: 10}
+            ];
+            dx = 0;
+            dy = 0;
+            score = 0;
+            gameSpeed = 100;
+            scoreElement.textContent = score;
+        }
+
+        // Generate random food position
+        function randomFood() {
+            food = {
+                x: Math.floor(Math.random() * tileCount),
+                y: Math.floor(Math.random() * tileCount)
+            };
+            
+            // Make sure food doesn't appear on snake
+            for (let segment of snake) {
+                if (segment.x === food.x && segment.y === food.y) {
+                    randomFood();
+                    return;
+                }
+            }
+        }
+
+        // Draw game elements
+        function drawGame() {
+            // Clear canvas
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw snake
+            ctx.fillStyle = '#4ecdc4';
+            for (let i = 0; i < snake.length; i++) {
+                const segment = snake[i];
+                ctx.fillRect(segment.x * gridSize, segment.y * gridSize, gridSize - 2, gridSize - 2);
+            }
+            
+            // Draw snake head with different color
+            if (snake.length > 0) {
+                ctx.fillStyle = '#45b7aa';
+                ctx.fillRect(snake[0].x * gridSize, snake[0].y * gridSize, gridSize - 2, gridSize - 2);
+            }
+            
+            // Draw food (coin)
+            ctx.fillStyle = '#ffd93d';
+            ctx.beginPath();
+            ctx.arc(
+                food.x * gridSize + gridSize / 2,
+                food.y * gridSize + gridSize / 2,
+                gridSize / 2 - 2,
+                0,
+                Math.PI * 2
+            );
+            ctx.fill();
+            
+            // Add coin symbol
+            ctx.fillStyle = '#f39c12';
+            ctx.font = '12px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('$', food.x * gridSize + gridSize / 2, food.y * gridSize + gridSize / 2);
+        }
+
+        // Move snake
+        function moveSnake() {
+            if (!gameRunning || gamePaused) return;
+            
+            // Don't move if no direction set
+            if (dx === 0 && dy === 0) return;
+            
+            // Create new head
+            const head = {x: snake[0].x + dx, y: snake[0].y + dy};
+            
+            // Check wall collision
+            if (head.x < 0 || head.x >= tileCount || head.y < 0 || head.y >= tileCount) {
+                endGame();
+                return;
+            }
+            
+            // Check self collision
+            for (let i = 0; i < snake.length; i++) {
+                if (head.x === snake[i].x && head.y === snake[i].y) {
+                    endGame();
+                    return;
+                }
+            }
+            
+            snake.unshift(head);
+            
+            // Check food collision
+            if (head.x === food.x && head.y === food.y) {
+                score += 10;
+                scoreElement.textContent = score;
+                
+                // Increase speed
+                if (gameSpeed > 30) {
+                    gameSpeed -= 2;
+                }
+                
+                randomFood();
+            } else {
+                snake.pop();
+            }
+        }
+
+        // Game loop
+        function startGameLoop() {
+            if (gameLoop) clearInterval(gameLoop);
+            gameLoop = setInterval(() => {
+                moveSnake();
+                drawGame();
+            }, gameSpeed);
+        }
+
+        // Start game
+        function startGame() {
+            document.getElementById('mainMenu').style.display = 'none';
+            document.getElementById('gameScreen').style.display = 'block';
+            
+            initSnake();
+            randomFood();
+            gameRunning = true;
+            gamePaused = false;
+            drawGame();
+            startGameLoop();
+        }
+
+        // End game
+        function endGame() {
+            gameRunning = false;
+            if (gameLoop) clearInterval(gameLoop);
+            
+            finalScoreElement.textContent = score;
+            gameOverElement.style.display = 'block';
+            
+            // Update high score
+            if (score > highScore) {
+                highScore = score;
+                highScoreElement.textContent = highScore;
+                localStorage.setItem('snakeHighScore', highScore);
+                saveHighScore(score);
+            }
+        }
+
+        // Restart game
+        function restartGame() {
+            gameOverElement.style.display = 'none';
+            startGame();
+        }
+
+        // Toggle pause
+        function togglePause() {
+            if (!gameRunning) return;
+            
+            gamePaused = !gamePaused;
+            
+            if (gamePaused) {
+                pauseOverlay.style.display = 'block';
+                if (gameLoop) clearInterval(gameLoop);
+            } else {
+                pauseOverlay.style.display = 'none';
+                startGameLoop();
+            }
+        }
+
+        // Back to menu
+        function backToMenu() {
+            // Hide all screens
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('gameOverScreen').style.display = 'none';
+            document.getElementById('highScoreScreen').style.display = 'none';
+            document.getElementById('howToPlayScreen').style.display = 'none';
+            document.getElementById('pauseOverlay').style.display = 'none';
+            
+            // Show main menu
+            document.getElementById('mainMenu').style.display = 'block';
+            
+            // Stop game
+            gameRunning = false;
+            if (gameLoop) clearInterval(gameLoop);
+        }
+
+        // Show high scores
+        function showHighScores() {
+            document.getElementById('mainMenu').style.display = 'none';
+            document.getElementById('highScoreScreen').style.display = 'block';
+            loadHighScores();
+        }
+
+        // Show how to play
+        function showHowToPlay() {
+            document.getElementById('mainMenu').style.display = 'none';
+            document.getElementById('howToPlayScreen').style.display = 'block';
+        }
+
+        // Exit game (just show message)
+        function exitGame() {
+            if (confirm('Terima kasih telah bermain!')) {
+                // In a real app, you might close the window or redirect
+                alert('Game ditutup. Refresh halaman untuk bermain lagi.');
+            }
+        }
+
+        // Save high score
+        function saveHighScore(score) {
+            let highScores = JSON.parse(localStorage.getItem('snakeHighScores') || '[]');
+            const date = new Date().toLocaleDateString('id-ID');
+            
+            highScores.push({
+                score: score,
+                date: date
+            });
+            
+            // Sort by score (highest first)
+            highScores.sort((a, b) => b.score - a.score);
+            
+            // Keep only top 10
+            highScores = highScores.slice(0, 10);
+            
+            localStorage.setItem('snakeHighScores', JSON.stringify(highScores));
+        }
+
+        // Load high scores
+        function loadHighScores() {
+            const highScores = JSON.parse(localStorage.getItem('snakeHighScores') || '[]');
+            const highScoreList = document.getElementById('highScoreList');
+            
+            highScoreList.innerHTML = '';
+            
+            if (highScores.length === 0) {
+                highScoreList.innerHTML = '<p style="text-align: center;">Belum ada skor tersimpan</p>';
+                return;
+            }
+            
+            highScores.forEach((item, index) => {
+                const scoreItem = document.createElement('div');
+                scoreItem.className = 'high-score-item';
+                scoreItem.innerHTML = `
+                    <span>${index + 1}. ${item.score} poin</span>
+                    <span>${item.date}</span>
+                `;
+                highScoreList.appendChild(scoreItem);
+            });
+        }
+
+        // Keyboard controls
+        document.addEventListener('keydown', (e) => {
+            if (!gameRunning || gamePaused) {
+                if (e.key === ' ') {
+                    e.preventDefault();
+                    togglePause();
+                }
+                return;
+            }
+            
+            // Prevent reverse direction
+            switch(e.key) {
+                case 'ArrowUp':
+                    if (dy !== 1) {
+                        dx = 0;
+                        dy = -1;
+                    }
+                    break;
+                case 'ArrowDown':
+                    if (dy !== -1) {
+                        dx = 0;
+                        dy = 1;
+                    }
+                    break;
+                case 'ArrowLeft':
+                    if (dx !== 1) {
+                        dx = -1;
+                        dy = 0;
+                    }
+                    break;
+                case 'ArrowRight':
+                    if (dx !== -1) {
+                        dx = 1;
+                        dy = 0;
+                    }
+                    break;
+                case ' ':
+                    e.preventDefault();
+                    togglePause();
+                    break;
+            }
+        });
+
+        // Mobile controls
+        document.querySelectorAll('.control-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (!gameRunning || gamePaused) return;
+                
+                const direction = btn.getAttribute('data-direction');
+                switch(direction) {
+                    case 'up':
+                        if (dy !== 1) {
+                            dx = 0;
+                            dy = -1;
+                        }
+                        break;
+                    case 'down':
+                        if (dy !== -1) {
+                            dx = 0;
+                            dy = 1;
+                        }
+                        break;
+                    case 'left':
+                        if (dx !== 1) {
+                            dx = -1;
+                            dy = 0;
+                        }
+                        break;
+                    case 'right':
+                        if (dx !== -1) {
+                            dx = 1;
+                            dy = 0;
+                        }
+                        break;
+                }
+            });
+        });
+
+        // Touch controls for mobile
+        let touchStartX = 0;
+        let touchStartY = 0;
+
+        canvas.addEventListener('touchstart', (e) => {
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+        });
+
+        canvas.addEventListener('touchend', (e) => {
+            if (!gameRunning || gamePaused) return;
+            
+            const touchEndX = e.changedTouches[0].clientX;
+            const touchEndY = e.changedTouches[0].clientY;
+            
+            const deltaX = touchEndX - touchStartX;
+            const deltaY = touchEndY - touchStartY;
+            
+            // Determine swipe direction
+            if (Math.abs(deltaX) > Math.abs(deltaY)) {
+                // Horizontal swipe
+                if (deltaX > 0 && dx !== -1) {  
+                    dx = 1;
+                    dy = 0;
+                } else if (deltaX < 0 && dx !== 1) {
+                    dx = -1;
+                    dy = 0;
+                }
+            } else {
+                // Vertical swipe
+                if (deltaY > 0 && dy !== -1) {
+                    dx = 0;
+                    dy = 1;
+                } else if (deltaY < 0 && dy !== 1) {
+                    dx = 0;
+                    dy = -1;
+                }
+            }
+        });
+
+        // Initialize
+        drawGame();
+    </script>
+</body>
+</html>
